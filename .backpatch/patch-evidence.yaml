@@ -1,0 +1,21 @@
+schema: osera-patch-evidence/0.1.0
+producer: moderne
+release: 0.4.35-backpatch-00001
+baseline: v0.4.34+backpatch.baseline
+fixes:
+  - cve: CVE-2025-67489
+    upstream_fix_url: https://github.com/vitejs/vite-plugin-react/commit/fe634b58210d0a4a146a7faae56cd71af3bb9af4
+    advisory_url: https://nvd.nist.gov/vuln/detail/CVE-2025-67489
+    patch_commit_url: https://github.com/moderne-backpatch-alliance/backpatch-vite-plugin-react/commit/7804f5f236c3
+    basis: backport
+    artifacts:
+      - "@vitejs/plugin-rsc"
+    note: "New in this release; upstream's fix in 0.5.6. It closes the advisory: @vitejs/plugin-rsc Remote Code Execution through unsafe dynamic imports in RSC server function APIs on development server."
+tests:
+  commit: 7804f5f236c3d795e0b43d6b0753e0b8e9d178d1
+  command: pnpm 10.18.0 install --frozen-lockfile --ignore-scripts at the tested commit, pnpm build, npm pack --ignore-scripts in packages/plugin-rsc, then in packages/plugin-rsc vitest run (src) and playwright test --project=chromium e2e/starter.test.ts, with the JUnit reporters
+  runtime: Node.js v22.23.2, pnpm 10.18.0, vitest and @playwright/test 1.55.1 from the lockfile, chromium, macOS 27.2 arm64
+  report: plugin-rsc-0.4.35-backpatch-00001-tests.zip
+  report_sha256: 15fd8384acae743c05cca9aa8ee4d99061eb5ea319624476dbcd32040f58f6ce
+  result: pass
+  note: "upstream's vitest unit tests of packages/plugin-rsc (src) and its playwright e2e/starter.test.ts on chromium, on the tested commit's source at the tested commit: 91 tests, 91 passed, 0 failed, 0 skipped. The CVE tests (packages/plugin-rsc/e2e/starter.test.ts), with this release's production lines reverted at the tested commit: 2 tests, 0 passed, 2 failed, 0 skipped; with them: 2 tests, 2 passed, 0 failed, 0 skipped. Built with pnpm build (tsdown in packages/plugin-rsc) in a directory named vite-plugin-react, 106 of npmjs's 119 files for 0.4.34 are identical; the rest are dist/extra/rsc.js, dist/extra/ssr.js, dist/index.js, dist/plugin.js, dist/plugins/cjs.js, dist/rsc.js, dist/ssr.js, package.json. The archive's file-origins.yaml maps each packaged file to the commit, or names its inputs and build."
